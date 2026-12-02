@@ -1,0 +1,190 @@
+{
+  "entities": {
+    "TourPackage": {
+      "title": "TourPackage",
+      "description": "A curated travel package offered by Elite Holidays.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 160, "pattern": "^[a-z0-9-]+$" },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Ayodhya",
+            "Varanasi",
+            "Prayagraj",
+            "Chitrakoot",
+            "Lucknow",
+            "India Holiday",
+            "International",
+            "Group Tour",
+            "Customized"
+          ]
+        },
+        "destination": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "duration": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "startingPrice": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "priceNote": { "type": "string", "maxLength": 140 },
+        "offerBadge": { "type": "string", "maxLength": 80 },
+        "summary": { "type": "string", "minLength": 10, "maxLength": 600 },
+        "imageUrl": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "hotelDetails": { "type": "string", "maxLength": 300 },
+        "mealsAndTransport": { "type": "string", "maxLength": 300 },
+        "itinerary": { "type": "array", "description": "Day-wise itinerary objects (max 30 days)" },
+        "inclusions": { "type": "array", "description": "Included items (max 30)" },
+        "exclusions": { "type": "array", "description": "Excluded items (max 30)" },
+        "featured": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "slug",
+        "category",
+        "destination",
+        "duration",
+        "startingPrice",
+        "summary",
+        "imageUrl",
+        "featured",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SpecialOffer": {
+      "title": "SpecialOffer",
+      "description": "Seasonal travel deal or promotional offer managed by admin.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "subtitle": { "type": "string", "maxLength": 240 },
+        "destination": { "type": "string", "maxLength": 100 },
+        "discountLabel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "validUntil": { "type": "string", "maxLength": 60 },
+        "code": { "type": "string", "maxLength": 40 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "discountLabel", "active", "createdAt", "updatedAt"]
+    },
+    "BlogArticle": {
+      "title": "BlogArticle",
+      "description": "Travel guide or editorial article published on Elite Holidays.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 180, "pattern": "^[a-z0-9-]+$" },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "excerpt": { "type": "string", "minLength": 10, "maxLength": 400 },
+        "content": { "type": "string", "minLength": 20, "maxLength": 15000 },
+        "imageUrl": { "type": "string", "maxLength": 600 },
+        "author": { "type": "string", "maxLength": 80 },
+        "readTime": { "type": "string", "maxLength": 40 },
+        "publishedDate": { "type": "string", "maxLength": 40 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "slug",
+        "category",
+        "excerpt",
+        "content",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomerEnquiry": {
+      "title": "CustomerEnquiry",
+      "description": "Customer travel booking or taxi/hotel/B2B enquiry containing PII.",
+      "type": "object",
+      "properties": {
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "mobile": { "type": "string", "minLength": 6, "maxLength": 25 },
+        "whatsapp": { "type": "string", "minLength": 6, "maxLength": 25 },
+        "destination": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "travelDate": { "type": "string", "maxLength": 40 },
+        "travellers": { "type": "string", "maxLength": 40 },
+        "days": { "type": "string", "maxLength": 40 },
+        "hotelRequirement": { "type": "string", "maxLength": 100 },
+        "budget": { "type": "string", "maxLength": 80 },
+        "notes": { "type": "string", "maxLength": 1500 },
+        "serviceType": { "type": "string", "maxLength": 80 },
+        "packageId": { "type": "string", "maxLength": 128 },
+        "packageTitle": { "type": "string", "maxLength": 140 },
+        "status": { "type": "string", "enum": ["New", "Contacted", "Quoted", "Confirmed", "Archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "customerName",
+        "mobile",
+        "whatsapp",
+        "destination",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Public business contact details and SEO analytics settings.",
+      "type": "object",
+      "properties": {
+        "businessName": { "type": "string", "maxLength": 100 },
+        "tagline": { "type": "string", "maxLength": 180 },
+        "address": { "type": "string", "maxLength": 300 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "whatsappNumber": { "type": "string", "maxLength": 30 },
+        "email": { "type": "string", "maxLength": 120 },
+        "website": { "type": "string", "maxLength": 120 },
+        "googleBusinessUrl": { "type": "string", "maxLength": 300 },
+        "gaMeasurementId": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessName", "address", "phone", "whatsappNumber", "email", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized admin record.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "addedAt"]
+    }
+  },
+  "firestore": {
+    "/packages/{packageId}": {
+      "schema": { "$ref": "#/entities/TourPackage" },
+      "description": "Publicly browsable tour packages; admin-only writes."
+    },
+    "/offers/{offerId}": {
+      "schema": { "$ref": "#/entities/SpecialOffer" },
+      "description": "Seasonal deals and offers; public read, admin write."
+    },
+    "/blogs/{blogId}": {
+      "schema": { "$ref": "#/entities/BlogArticle" },
+      "description": "Travel guides and blog posts; public read, admin write."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/CustomerEnquiry" },
+      "description": "Customer trip/taxi/hotel/B2B enquiries; public create with strict schema, admin-only read/update/delete."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Site contact information and configuration; public read, admin write."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin UIDs; admin-only read/write."
+    }
+  }
+}

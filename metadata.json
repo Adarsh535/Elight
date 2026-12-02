@@ -1,0 +1,6 @@
+{
+  "name": "ELITE HOLIDAYS – Travel Agency in Ayodhya",
+  "description": "Extraordinary Journeys, Unforgettable Memories. Curated Ayodhya, Varanasi, India & international tour packages, taxi & car rentals, hotel bookings, and B2B travel solutions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

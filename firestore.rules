@@ -1,0 +1,294 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'eliteholidays94@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidPackage(data) {
+      return data.keys().hasAll([
+          'title', 'slug', 'category', 'destination', 'duration',
+          'startingPrice', 'summary', 'imageUrl', 'featured', 'active',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'slug', 'category', 'destination', 'duration',
+          'startingPrice', 'priceNote', 'offerBadge', 'summary', 'imageUrl',
+          'hotelDetails', 'mealsAndTransport', 'itinerary', 'inclusions',
+          'exclusions', 'featured', 'active', 'createdAt', 'updatedAt'
+        ]) &&
+        isBoundedString(data.title, 2, 140) &&
+        isBoundedString(data.slug, 2, 160) &&
+        data.slug.matches('^[a-z0-9\\-]+$') &&
+        data.category in [
+          'Ayodhya', 'Varanasi', 'Prayagraj', 'Chitrakoot', 'Lucknow',
+          'India Holiday', 'International', 'Group Tour', 'Customized'
+        ] &&
+        isBoundedString(data.destination, 2, 100) &&
+        isBoundedString(data.duration, 2, 60) &&
+        isBoundedString(data.startingPrice, 1, 60) &&
+        isOptionalString(data, 'priceNote', 140) &&
+        isOptionalString(data, 'offerBadge', 80) &&
+        isBoundedString(data.summary, 10, 600) &&
+        isBoundedString(data.imageUrl, 1, 600) &&
+        isOptionalString(data, 'hotelDetails', 300) &&
+        isOptionalString(data, 'mealsAndTransport', 300) &&
+        (!('itinerary' in data) || (data.itinerary is list && data.itinerary.size() <= 30 && (data.itinerary.size() == 0 || data.itinerary[0] is map))) &&
+        (!('inclusions' in data) || (data.inclusions is list && data.inclusions.size() <= 30 && (data.inclusions.size() == 0 || data.inclusions[0] is string))) &&
+        (!('exclusions' in data) || (data.exclusions is list && data.exclusions.size() <= 30 && (data.exclusions.size() == 0 || data.exclusions[0] is string))) &&
+        data.featured is bool &&
+        data.active is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidOffer(data) {
+      return data.keys().hasAll(['title', 'discountLabel', 'active', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'title', 'subtitle', 'destination', 'discountLabel',
+          'validUntil', 'code', 'active', 'createdAt', 'updatedAt'
+        ]) &&
+        isBoundedString(data.title, 2, 140) &&
+        isOptionalString(data, 'subtitle', 240) &&
+        isOptionalString(data, 'destination', 100) &&
+        isBoundedString(data.discountLabel, 1, 60) &&
+        isOptionalString(data, 'validUntil', 60) &&
+        isOptionalString(data, 'code', 40) &&
+        data.active is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBlog(data) {
+      return data.keys().hasAll([
+          'title', 'slug', 'category', 'excerpt', 'content',
+          'active', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'slug', 'category', 'excerpt', 'content',
+          'imageUrl', 'author', 'readTime', 'publishedDate',
+          'active', 'createdAt', 'updatedAt'
+        ]) &&
+        isBoundedString(data.title, 3, 160) &&
+        isBoundedString(data.slug, 2, 180) &&
+        data.slug.matches('^[a-z0-9\\-]+$') &&
+        isBoundedString(data.category, 2, 60) &&
+        isBoundedString(data.excerpt, 10, 400) &&
+        isBoundedString(data.content, 20, 15000) &&
+        isOptionalString(data, 'imageUrl', 600) &&
+        isOptionalString(data, 'author', 80) &&
+        isOptionalString(data, 'readTime', 40) &&
+        isOptionalString(data, 'publishedDate', 40) &&
+        data.active is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidEnquiry(data) {
+      return data.keys().hasAll([
+          'customerName', 'mobile', 'whatsapp', 'destination',
+          'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'customerName', 'mobile', 'whatsapp', 'destination',
+          'travelDate', 'travellers', 'days', 'hotelRequirement',
+          'budget', 'notes', 'serviceType', 'packageId',
+          'packageTitle', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isBoundedString(data.customerName, 2, 100) &&
+        isBoundedString(data.mobile, 6, 25) &&
+        isBoundedString(data.whatsapp, 6, 25) &&
+        isBoundedString(data.destination, 2, 120) &&
+        isOptionalString(data, 'travelDate', 40) &&
+        isOptionalString(data, 'travellers', 40) &&
+        isOptionalString(data, 'days', 40) &&
+        isOptionalString(data, 'hotelRequirement', 100) &&
+        isOptionalString(data, 'budget', 80) &&
+        isOptionalString(data, 'notes', 1500) &&
+        isOptionalString(data, 'serviceType', 80) &&
+        isOptionalString(data, 'packageId', 128) &&
+        isOptionalString(data, 'packageTitle', 140) &&
+        data.status in ['New', 'Contacted', 'Quoted', 'Confirmed', 'Archived'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSettings(data) {
+      return data.keys().hasAll([
+          'businessName', 'address', 'phone', 'whatsappNumber', 'email', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'businessName', 'tagline', 'address', 'phone', 'whatsappNumber',
+          'email', 'website', 'googleBusinessUrl', 'gaMeasurementId', 'updatedAt'
+        ]) &&
+        isBoundedString(data.businessName, 2, 100) &&
+        isOptionalString(data, 'tagline', 180) &&
+        isBoundedString(data.address, 5, 300) &&
+        isBoundedString(data.phone, 6, 30) &&
+        isBoundedString(data.whatsappNumber, 6, 30) &&
+        isBoundedString(data.email, 5, 120) &&
+        isOptionalString(data, 'website', 120) &&
+        isOptionalString(data, 'googleBusinessUrl', 300) &&
+        isOptionalString(data, 'gaMeasurementId', 40) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'addedAt']) &&
+        data.keys().hasOnly(['email', 'role', 'addedAt']) &&
+        isBoundedString(data.email, 5, 160) &&
+        data.role == 'admin' &&
+        data.addedAt is timestamp;
+    }
+
+    // Connectivity health-check document
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Tour packages: public read, admin write
+    match /packages/{packageId} {
+      allow list: if true;
+      allow get: if isValidId(packageId);
+      allow create: if isValidId(packageId) && isAdmin() &&
+        isValidPackage(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(packageId) && isAdmin() &&
+        isValidPackage(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'slug', 'category', 'destination', 'duration',
+          'startingPrice', 'priceNote', 'offerBadge', 'summary', 'imageUrl',
+          'hotelDetails', 'mealsAndTransport', 'itinerary', 'inclusions',
+          'exclusions', 'featured', 'active', 'updatedAt'
+        ]);
+      allow delete: if isValidId(packageId) && isAdmin();
+    }
+
+    // Special offers: public read, admin write
+    match /offers/{offerId} {
+      allow list: if true;
+      allow get: if isValidId(offerId);
+      allow create: if isValidId(offerId) && isAdmin() &&
+        isValidOffer(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(offerId) && isAdmin() &&
+        isValidOffer(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'subtitle', 'destination', 'discountLabel',
+          'validUntil', 'code', 'active', 'updatedAt'
+        ]);
+      allow delete: if isValidId(offerId) && isAdmin();
+    }
+
+    // Blog articles: public read, admin write
+    match /blogs/{blogId} {
+      allow list: if true;
+      allow get: if isValidId(blogId);
+      allow create: if isValidId(blogId) && isAdmin() &&
+        isValidBlog(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(blogId) && isAdmin() &&
+        isValidBlog(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'slug', 'category', 'excerpt', 'content',
+          'imageUrl', 'author', 'readTime', 'publishedDate',
+          'active', 'updatedAt'
+        ]);
+      allow delete: if isValidId(blogId) && isAdmin();
+    }
+
+    // Customer enquiries (PII): public create with strict schema, admin-only read/update/delete
+    match /enquiries/{enquiryId} {
+      allow list: if isAdmin();
+      allow get: if isValidId(enquiryId) && isAdmin();
+      allow create: if isValidId(enquiryId) &&
+        isValidEnquiry(incoming()) &&
+        incoming().status == 'New' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(enquiryId) && isAdmin() &&
+        isValidEnquiry(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'notes', 'updatedAt']);
+      allow delete: if isValidId(enquiryId) && isAdmin();
+    }
+
+    // Site settings: public read, admin write
+    match /settings/{settingId} {
+      allow list: if true;
+      allow get: if isValidId(settingId);
+      allow create: if isValidId(settingId) && isAdmin() &&
+        isValidSettings(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(settingId) && isAdmin() &&
+        isValidSettings(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'businessName', 'tagline', 'address', 'phone', 'whatsappNumber',
+          'email', 'website', 'googleBusinessUrl', 'gaMeasurementId', 'updatedAt'
+        ]);
+      allow delete: if isValidId(settingId) && isAdmin();
+    }
+
+    // Admin users: admin-only management, self-get permitted
+    match /admins/{adminId} {
+      allow list: if isAdmin();
+      allow get: if isValidId(adminId) && (isAdmin() || (isVerified() && request.auth.uid == adminId));
+      allow create: if isValidId(adminId) && isAdmin() &&
+        isValidAdminUser(incoming()) &&
+        incoming().addedAt == request.time;
+      allow update: if isValidId(adminId) && isAdmin() &&
+        isValidAdminUser(incoming()) &&
+        incoming().addedAt == existing().addedAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role']);
+      allow delete: if isValidId(adminId) && isAdmin();
+    }
+  }
+}
